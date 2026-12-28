@@ -19,6 +19,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Build smoother mascot loop
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python3 - <<'PY'
+          import base64
+          import pathlib
+          import re
+          root = pathlib.Path('.')
+          html_files = list(root.glob('*.html'))
+          source = None
+          for path in html_files:
+              text = path.read_text(encoding='utf-8')
+              match = re.search(r'const src="data:video/webm;base64,([^"]+)";', text)
+              if match:
+                  source = base64.b64decode(match.group(1))
+                  break
+          if not source:
+              raise SystemExit('Could not find the embedded mascot video')
+          pathlib.Path('/tmp/mascot-source.webm').write_bytes(source)
+          PY
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/mascot-source.webm -an -vf "minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,format=yuva420p" -c:v libvpx-vp9 -crf 32 -b:v 0 -pix_fmt yuva420p -auto-alt-ref 0 assets/mascot-running-smooth.webm
+          python3 - <<'PY'
+          import pathlib
+          import re
+          for path in pathlib.Path('.').glob('*.html'):
+              text = path.read_text(encoding='utf-8')
+              text, count = re.subn(r'const src="data:video/webm;base64,[^"]+";', 'const src="assets/mascot-running-smooth.webm";', text)
+              if count:
+                  path.write_text(text, encoding='utf-8')
+          PY
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .
