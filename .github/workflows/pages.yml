@@ -40,7 +40,7 @@ jobs:
               raise SystemExit('Could not find the embedded mascot video')
           pathlib.Path('/tmp/mascot-source.webm').write_bytes(source)
           PY
-          ffmpeg -hide_banner -loglevel error -y -i /tmp/mascot-source.webm -an -vf "minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,format=yuva420p" -c:v libvpx-vp9 -crf 32 -b:v 0 -pix_fmt yuva420p -auto-alt-ref 0 assets/mascot-running-smooth.webm
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/mascot-source.webm -an -vf "minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,format=yuva420p" -c:v libvpx -deadline good -cpu-used 2 -crf 18 -b:v 0 -pix_fmt yuva420p -auto-alt-ref 0 assets/mascot-running-smooth.webm\n          pixel_format=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 assets/mascot-running-smooth.webm)\n          if [[ "$pixel_format" != *a* ]]; then\n            echo "Interpolated encode lost alpha ($pixel_format); using original transparent video"\n            cp /tmp/mascot-source.webm assets/mascot-running-smooth.webm\n          else\n            echo "Transparent interpolated encode confirmed: $pixel_format"\n          fi
           python3 - <<'PY'
           import pathlib
           import re
