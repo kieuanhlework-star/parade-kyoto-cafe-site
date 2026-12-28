@@ -40,11 +40,11 @@ jobs:
               raise SystemExit('Could not find the embedded mascot video')
           pathlib.Path('/tmp/mascot-source.webm').write_bytes(source)
           PY
-          ffmpeg -hide_banner -loglevel error -y -i /tmp/mascot-source.webm -an -vf "minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,format=yuva420p" -c:v libvpx -deadline good -cpu-used 2 -crf 18 -b:v 0 -pix_fmt yuva420p -auto-alt-ref 0 assets/mascot-running-smooth.webm
-          pixel_format=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 assets/mascot-running-smooth.webm)
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/mascot-source.webm -an -vf "minterpolate=fps=48:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,format=yuva420p" -c:v libvpx -deadline good -cpu-used 2 -crf 18 -b:v 0 -pix_fmt yuva420p -auto-alt-ref 0 assets/mascot-running-transparent-v2.webm
+          pixel_format=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 assets/mascot-running-transparent-v2.webm)
           if [[ "$pixel_format" != *a* ]]; then
             echo "Interpolated encode lost alpha ($pixel_format); using original transparent video"
-            cp /tmp/mascot-source.webm assets/mascot-running-smooth.webm
+            cp /tmp/mascot-source.webm assets/mascot-running-transparent-v2.webm
           else
             echo "Transparent interpolated encode confirmed: $pixel_format"
           fi
@@ -53,7 +53,7 @@ jobs:
           import re
           for path in pathlib.Path('.').glob('*.html'):
               text = path.read_text(encoding='utf-8')
-              text, count = re.subn(r'const src="data:video/webm;base64,[^"]+";', 'const src="assets/mascot-running-smooth.webm";', text)
+              text, count = re.subn(r'const src="data:video/webm;base64,[^"]+";', 'const src="assets/mascot-running-transparent-v2.webm";', text)
               if count:
                   path.write_text(text, encoding='utf-8')
           PY
